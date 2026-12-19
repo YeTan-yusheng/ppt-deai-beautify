@@ -33,19 +33,21 @@ description: PPT 去 AI 味与美化：诊断并改造 .pptx 的版式、配色�
 11. **纯色背景**：显式设置每页 `p:bg` 为 `solidFill`；禁渐变/光斑/网格/点阵/玻璃拟态/透明/发光层；全出血照片作 `p:pic` + 70–80% 遮罩。
 12. **模板只借结构**：保留页面序列/网格/层级；替换背景、字体、颜色、装饰与库存图；确认授权。
 
-## 场景 → 风格（`style_id` 见 `assets/palettes.json`）
+## 场景 → 风格与骨架变体（`style_id` 见 `assets/palettes.json`）
 
-| 场景 | 首选 `style_id` | 备选 |
-|---|---|---|
-| 商业汇报 / 战略 / 复盘 | `consulting` | `swiss-grid` |
-| 学术答辩 / 开题 / 会议 | `academic` | `swiss-grid` |
-| 数据复盘 / 运营 / 路演 | `data-story` | `consulting` |
-| 产品发布 / 技术分享 | `dark-tech` | `swiss-grid` |
-| 品牌 / 营销 / 活动 | `bold-poster` | `magazine` |
-| 观点分享 / 人文 / AI 思辨 / 故事 | `magazine` | `eastern-elegant` |
-| 文化 / 教育 / 品牌故事 | `magazine` | `eastern-elegant` |
-| 培训 / 分享 / 内部 | `warm-minimal` | `magazine` |
-| 设计评审 / 作品集 | `swiss-grid` | `bold-poster` |
+各风格已拉开色系距离（冷蓝 / 森林绿 / 暖宣纸 / 青瓷黛青 / 海报橙 / 深炭科技）。**同一会话或连续多份不同 PPT，严禁默认重复同一色系与同一骨架变体**：
+
+| 场景 | 首选 `style_id`（色系） | 推荐骨架（页眉 / 章节页） | 备选 |
+|---|---|---|---|
+| 商业汇报 / 战略 / 复盘 | `consulting`（冷灰白 + 深海蓝） | `classic` / `bottom` | `swiss-grid` |
+| 学术答辩 / 开题 / 会议 | `academic`（象牙白 + 学院蓝） | `classic` / `centered` | `consulting` |
+| 数据复盘 / 运营 / 路演 | `data-story`（冰雾蓝 + 钴蓝） | `accent_bar` / `bottom` | `consulting` |
+| 产品发布 / 技术分享 | `dark-tech`（深炭 + 青绿） | `minimal` / `bottom` | `swiss-grid` |
+| 品牌 / 营销 / 活动 | `bold-poster`（暖白 + 电光橙） | `accent_bar` / `centered` | `swiss-grid` |
+| 观点分享 / 人文 / 杂志故事 | `magazine`（暖宣纸 + 酒红） | `classic` / `split` | `warm-minimal` |
+| 培训 / 分享 / 内部指南 | `warm-minimal`（浅雾绿 + 森林绿） | `minimal` / `centered` | `eastern-elegant` |
+| 文化 / 教育 / 东方主题 | `eastern-elegant`（青瓷灰 + 黛青） | `minimal` / `split` | `magazine` |
+| 设计评审 / 作品集 | `swiss-grid`（冷灰 + 克莱因蓝） | `accent_bar` / `bottom` | `bold-poster` |
 
 ## 最短工作流
 

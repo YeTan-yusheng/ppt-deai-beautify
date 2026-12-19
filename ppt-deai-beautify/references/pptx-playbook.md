@@ -45,7 +45,7 @@ body_y = dk.add_slide_header(
 
 | 函数 | 用途 |
 |---|---|
-| `add_slide_header(slide, title, style, eyebrow, lead_in, section_tracker, active_section)` | 统一眉标 + 结论主标题 + 导语 + 章节进度面包屑，返回精确 `body_top_in` |
+| `add_slide_header(slide, title, style, ..., variant="classic")` | 页眉变体：`"classic"`（细横线）/ `"minimal"`（无横线大留白）/ `"accent_bar"`（左侧 `3.5pt` 竖线） |
 | `add_chart_clean(..., clean_axes=True)` | 净化的原生图表（淡网格线、去冗余轴线、1 强调系列） |
 | `add_chart_refline(slide, x, y, length, label, style, vertical=False)` | 目标/均值虚线参考线 + 标签（`role:annotation`） |
 | `add_chart_callout(slide, text, left_in, top_in, style, width_in=2.4)` | 图表拐点/峰值观点批注框（`role:annotation`） |
@@ -57,7 +57,7 @@ body_y = dk.add_slide_header(
 | `add_image_cover(slide, img_path, x, y, w, h, focus=(0.5,0.5), caption, style)` | Pillow `object-fit: cover` 焦点裁切插图（零拉伸变形）+ 精致图注 |
 | `add_image_placeholder(slide, x, y, w, h, style, hint, ratio_label)` | 无真实图片时的克制留白占位槽（`surface` 底 + 裁切角标 + 比例与取图提示） |
 | `add_photo_split(slide, title, body_markup, style, img_path=None, img_side="left", img_ratio=0.46, eyebrow, caption, img_hint)` | 统一浅色底图文分栏页（有图自动裁切，无图自动落占位槽） |
-| `add_soft_section_slide(prs, number, title, subtitle, style, eyebrow, img_path=None, img_hint=...)` | **推荐**的同色系柔和章节/金句页（无刺眼黑白反转） |
+| `add_soft_section_slide(prs, number, title, subtitle, style, ..., variant="split")` | 章节页变体：`"split"`（左字右图）/ `"centered"`（居中大留白）/ `"bottom"`（上方横幅+底部序号标题） |
 
 ## 4. 关键纪律
 

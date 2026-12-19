@@ -751,9 +751,14 @@ def add_slide_header(
     active_section: int | None = None,
     title_pt: float = 36,
     divider: bool = True,
+    variant: str = "classic",
 ) -> float:
-    """Render unified header chrome (optional tracker + eyebrow + action title + lead-in).
+    """Render header chrome with layout variants to prevent cross-deck sameness.
 
+    variant:
+      - "classic": eyebrow + title + top-right tracker + bottom hairline (default)
+      - "minimal": generous whitespace, NO bottom hairline, lighter eyebrow
+      - "accent_bar": 3.5pt vertical accent bar left of title, NO bottom hairline
     Returns exact body_top_in so callers never guess Y coordinates.
     """
     colors = style["colors"]
@@ -784,15 +789,20 @@ def add_slide_header(
                     align=PP_ALIGN.CENTER, role="meta",
                 )
 
-    title_w = CONTENT_W - (2.6 if section_tracker and not eyebrow else 0.0)
+    title_x = MARGIN_X + (0.24 if variant == "accent_bar" else 0.0)
+    title_w = CONTENT_W - (0.24 if variant == "accent_bar" else 0.0) - (2.6 if section_tracker and not eyebrow else 0.0)
+    block_start_y = y
     if eyebrow:
-        add_eyebrow(slide, eyebrow, Inches(MARGIN_X), Inches(y), Inches(8.0), style=style, size_pt=11.0)
+        add_eyebrow(
+            slide, eyebrow, Inches(title_x), Inches(y), Inches(8.0), style=style,
+            color_hex=colors["muted"] if variant == "minimal" else colors["accent"], size_pt=11.0,
+        )
         y += 0.28
 
     _, th, _ = measure_text_lines(title, title_w, title_pt, line_spacing=1.15)
     add_text(
         slide, title,
-        Inches(MARGIN_X), Inches(y), Inches(title_w), Inches(th),
+        Inches(title_x), Inches(y), Inches(title_w), Inches(th),
         size_pt=title_pt, color_hex=colors["ink"],
         latin=fonts.get("latin_display", fonts["latin"]), ea=fonts["display"],
         bold=True, line_spacing=1.15, role="title",
@@ -800,17 +810,26 @@ def add_slide_header(
     y += th + 0.06
 
     if lead_in:
-        _, lh, _ = measure_text_lines(lead_in, CONTENT_W - 1.0, 15.0, line_spacing=1.3)
+        _, lh, _ = measure_text_lines(lead_in, title_w - 0.8, 15.0, line_spacing=1.3)
         add_text(
             slide, lead_in,
-            Inches(MARGIN_X), Inches(y), Inches(CONTENT_W - 1.0), Inches(lh),
+            Inches(title_x), Inches(y), Inches(title_w - 0.8), Inches(lh),
             size_pt=15.0, color_hex=colors["muted"],
             latin=fonts["latin"], ea=fonts["body"],
             line_spacing=1.3, role="caption",
         )
         y += lh + 0.08
 
-    if divider:
+    if variant == "accent_bar":
+        add_rect(
+            slide, Inches(MARGIN_X), Inches(block_start_y + 0.04),
+            Pt(3.5), Inches(max(0.55, y - block_start_y - 0.08)),
+            fill_hex=colors["accent"], role="chrome",
+        )
+        y += 0.20
+    elif variant == "minimal":
+        y += 0.26
+    elif divider:
         add_hairline(slide, Inches(MARGIN_X), Inches(y), Inches(CONTENT_W), color_hex=colors["hairline"], width_pt=0.75)
         y += 0.22
     else:
@@ -1539,13 +1558,85 @@ def add_soft_section_slide(
     img_path: str | Path | None = None,
     img_hint: str | None = "建议放入氛围摄影 / 章节主图（保持与主色协调）",
     focus: tuple[float, float] = (0.5, 0.5),
+    variant: str = "split",
 ):
-    """Unified light-tone section/quote divider (NO harsh dark inversion)."""
+    """Unified light-tone section/quote divider with 3 distinct skeletons.
+
+    variant:
+      - "split": left number/title + right cropped photo/placeholder (default)
+      - "centered": calm airy centered chapter title + accent rule
+      - "bottom": top whitespace/wide banner + bottom-anchored number beside title
+    """
     c = style["colors"]
     f = style["fonts"]
     slide = add_blank_slide(prs, c["bg"])
 
-    # Gentle right-hand surface/photo band for calm editorial rhythm
+    if variant == "centered":
+        add_rect(slide, Inches(0), Inches(0), Inches(SLIDE_W_IN), Inches(SLIDE_H_IN), fill_hex=c["surface"], role="chrome")
+        add_text(
+            slide, number,
+            Inches(2.166), Inches(1.65), Inches(9.0), Inches(1.4),
+            size_pt=84, color_hex=c["accent"],
+            latin=f.get("latin_display", f["latin"]), ea=f["display"],
+            bold=True, align=PP_ALIGN.CENTER, line_spacing=0.95, role="hero",
+        )
+        if eyebrow:
+            add_eyebrow(slide, eyebrow, Inches(2.166), Inches(3.1), Inches(9.0), style=style, color_hex=c["muted"], size_pt=11.5, align=PP_ALIGN.CENTER)
+        _, th, _ = measure_text_lines(title, 9.6, 44, line_spacing=1.20)
+        add_text(
+            slide, title,
+            Inches(1.866), Inches(3.52), Inches(9.6), Inches(th),
+            size_pt=44, color_hex=c["ink"],
+            latin=f.get("latin_display", f["latin"]), ea=f["display"],
+            bold=True, align=PP_ALIGN.CENTER, line_spacing=1.20, role="title",
+        )
+        y = 3.52 + th + 0.24
+        add_hairline(slide, Inches(5.866), Inches(y), Inches(1.6), color_hex=c["accent"], width_pt=2.2)
+        if subtitle:
+            add_text(
+                slide, subtitle,
+                Inches(2.266), Inches(y + 0.28), Inches(8.8), Inches(0.9),
+                size_pt=18.5, color_hex=c["muted"],
+                latin=f["latin"], ea=f["body"], align=PP_ALIGN.CENTER, line_spacing=1.45, role="caption",
+            )
+        return slide
+
+    if variant == "bottom":
+        if img_path and Path(img_path).exists():
+            add_image_cover(slide, img_path, MARGIN_X, 0.55, CONTENT_W, 3.65, focus=focus, style=style)
+        else:
+            add_rect(slide, Inches(0), Inches(0), Inches(SLIDE_W_IN), Inches(4.0), fill_hex=c["surface"], role="chrome")
+            if img_hint:
+                add_eyebrow(slide, "CHAPTER BANNER", Inches(MARGIN_X), Inches(1.75), Inches(CONTENT_W), style=style, color_hex=c["muted"], size_pt=11.0, align=PP_ALIGN.CENTER)
+                add_text(slide, img_hint, Inches(2.5), Inches(2.12), Inches(8.333), Inches(0.6), size_pt=13.5, color_hex=c["muted"], latin=f["latin"], ea=f["body"], align=PP_ALIGN.CENTER, role="meta")
+        add_hairline(slide, Inches(MARGIN_X), Inches(4.55), Inches(CONTENT_W), color_hex=c["accent"], width_pt=2.0)
+        add_text(
+            slide, number,
+            Inches(MARGIN_X), Inches(4.82), Inches(2.4), Inches(1.8),
+            size_pt=96, color_hex=c["accent"],
+            latin=f.get("latin_display", f["latin"]), ea=f["display"],
+            bold=True, line_spacing=0.95, role="hero",
+        )
+        if eyebrow:
+            add_eyebrow(slide, eyebrow, Inches(3.2), Inches(4.92), Inches(9.0), style=style, color_hex=c["muted"], size_pt=11.0)
+        _, th, _ = measure_text_lines(title, 9.4, 38, line_spacing=1.18)
+        add_text(
+            slide, title,
+            Inches(3.2), Inches(5.26), Inches(9.4), Inches(th),
+            size_pt=38, color_hex=c["ink"],
+            latin=f.get("latin_display", f["latin"]), ea=f["display"],
+            bold=True, line_spacing=1.18, role="title",
+        )
+        if subtitle:
+            add_text(
+                slide, subtitle,
+                Inches(3.2), Inches(5.26 + th + 0.14), Inches(9.4), Inches(0.8),
+                size_pt=18, color_hex=c["muted"],
+                latin=f["latin"], ea=f["body"], line_spacing=1.4, role="caption",
+            )
+        return slide
+
+    # Default "split" variant
     if img_path and Path(img_path).exists():
         add_image_cover(slide, img_path, 8.2, 0.0, 5.133, 7.5, focus=focus, style=style)
         txt_w = 6.9
