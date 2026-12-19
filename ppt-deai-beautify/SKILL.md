@@ -23,7 +23,7 @@ description: PPT 去 AI 味与美化：诊断并改造 .pptx 的版式、配色�
 1. **16:9**：13.333 × 7.5 in；4:3 必须重排，禁拉伸。
 2. **原生可编辑**：真文本框/图表/表格；禁文字转图、整页贴图。
 3. **可商用字体**：安全池（思源黑体/宋体、MiSans、阿里巴巴普惠体、OPPO Sans、HarmonyOS Sans SC、霞鹜文楷、得意黑 + Inter/Roboto/Open Sans/IBM Plex Sans）；每稿 ≤2 家族（等宽 `JetBrains Mono` 除外）；禁微软雅黑/苹方/Helvetica/方正/汉仪。
-4. **字号**：正文 ≥18pt（硬下限）；内页标题 32–44pt（≥正文 2×）；注释/表格/图注 14–16pt；来源/页脚 10–12pt（均豁免正文下限）。
+4. **字号与角色层级**：正文 ≥18pt（硬下限）；内页标题 32–44pt（≥正文 2×）；眉标/标签 `role:eyebrow`/`meta` 11–12pt、图注/批注/表格 `role:caption`/`annotation` 12–16pt、来源/页脚 `role:footer` 10–12pt 均豁免正文下限。
 5. **颜色**：禁纯黑 `#000000` / 纯白 `#FFFFFF`（用墨色/纸白）及 Office 默认蓝；1 强调色 + 中性色；60-30-10；正文只用中性色；全稿文字颜色 ≤3 种。
 6. **强调**：只用加粗或唯一强调色；禁逐句换色、渐变文字。
 7. **一页一观点**：标题写结论（action title）；删到不能再删。
@@ -50,21 +50,22 @@ description: PPT 去 AI 味与美化：诊断并改造 .pptx 的版式、配色�
 
 1. **定场景与风格**：确认受众与页数，从上表选 1 个 `style_id`。
 2. **盘点（已有稿件/模板）**：跑 `python <skill_dir>/scripts/audit_deck.py deck.pptx --compact`（模板加 `--template`）。仅记录问题，不要边看边改。
-3. **批量构建 / 重构**：**直接 `import scripts/deck_kit.py`**（不要手写 `set_run_font`、`set_solid_bg`、网格、表格、图表样板代码）。先定好每页 `layout-patterns` 原型与密度（至少包含一次低—高—低），一次批量落版完。
+3. **批量构建 / 重构**：**直接 `import scripts/deck_kit.py`（v2 流式引擎）**，禁止盲猜 Y 坐标或手写装饰性 SVG 简笔画。优先用 `add_slide_header()`、`VStack`、`split_columns()`、`optical_center_y()`、`add_rich_text()` 及 6 大复合组件一次批量落版完。
 4. **集中审计（最多 2 轮收敛）**：**禁止逐页跑审计**。全部页面写完后运行 1 次：
    ```bash
    python <skill_dir>/scripts/audit_deck.py deck_v2.pptx --strict-notes --compact
    ```
-   仅修复命中的 P0/P1，再复检 1 次确认通过（P0=0，总分 ≥80，背景闸门=PASS）。
-5. **分级视觉抽检（Gate B）**：有 LibreOffice 时，默认只抽检**封面 + 图表/表格页 + 高密度页 + 审计报警页**（或缩略图拼图）；无渲染环境时明确告知“未做视觉渲染验收”。
+   仅修复命中的 P0/P1（及 `VERTICAL_IMBALANCE` 重心失衡），再复检 1 次确认通过（P0=0，总分 ≥80，背景闸门=PASS）。
+5. **单图视觉验收（Gate B）**：运行 `python <skill_dir>/scripts/render_contact_sheet.py deck_v2.pptx`（Windows 自动优先本机 PowerPoint COM，次选 LibreOffice），生成 **1 张缩略图拼图** 即可复检全稿视觉重心、溢出、孤字与节奏；仅在无可用后端时声明“未做视觉渲染验收”。
 6. **交付**：输出 `.pptx` + 简短变更说明。仅在用户需要完整报告时再加 `--md audit_after.md`（不必默认同时生成 `--md` 和 `--json`）。
 
 ## 资源索引
 
 | 文件 | 用途 |
 |---|---|
-| `scripts/deck_kit.py` | 16:9 PPTX 构建库（色板加载、网格、纯色背景、双字体槽、遮罩图、图表、表格） |
-| `scripts/audit_deck.py` | 零依赖 OOXML 审计脚本（支持 `--compact` / `--template` / `--strict-notes`） |
+| `scripts/deck_kit.py` | v2 16:9 流式排版与复合组件库（测高、`VStack`、富文本、眉标、6 大复合组件） |
+| `scripts/audit_deck.py` | 零依赖 OOXML 审计脚本（角色感知豁免、重心偏置检测、`--compact`/`--template`） |
+| `scripts/render_contact_sheet.py` | Gate B 缩略图拼图渲染（Windows PowerPoint COM + LibreOffice） |
 | `assets/palettes.json` | **唯一数据源**：9 套风格色板与字体配对 |
 | `references/pptx-playbook.md` | `deck_kit.py` API 速查与关键坑 |
 | `references/layout-patterns.md` | 24 种页面原型速查表 |

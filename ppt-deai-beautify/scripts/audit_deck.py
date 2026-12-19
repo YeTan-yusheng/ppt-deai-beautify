@@ -432,6 +432,19 @@ def scan_template_backgrounds(zf):
     return result
 
 
+EXEMPT_BODY_ROLES = {"eyebrow", "caption", "annotation", "meta", "footer", "hero", "chrome"}
+
+
+def get_shape_role(elem):
+    c_nv_pr = elem.find(".//" + P + "cNvPr")
+    if c_nv_pr is None:
+        return None
+    descr = c_nv_pr.get("descr") or ""
+    if descr.startswith("role:"):
+        return descr[5:].strip().lower()
+    return None
+
+
 def get_title(top_shapes):
     for elem in top_shapes:
         if elem.tag != P + "sp":
@@ -584,16 +597,24 @@ def analyze_slide(zf, name, order, slide_no, cx, cy, min_body,
                     bg_effects += 1
 
         xfrm = shape_xfrm(elem)
-        is_footer = is_footer_placeholder(elem)
+        role = get_shape_role(elem)
+        is_footer = is_footer_placeholder(elem) or role == "footer"
         is_table = elem.find(".//" + A + "tbl") is not None
+        is_exempt_role = role in EXEMPT_BODY_ROLES
         at_bottom = xfrm is not None and xfrm[1] + xfrm[3] > cy - int(0.9 * EMU_IN)
+        elem_text_stripped = text_of(elem).strip()
+        is_kicker_heuristic = (
+            role is None and xfrm is not None and xfrm[1] < int(0.9 * EMU_IN)
+            and 0 < len(elem_text_stripped) <= 20 and elem is not title_elem
+        )
         for rec in run_records(elem):
             total_runs += 1
             if rec["color"]:
                 text_colors.add(rec["color"])
             if rec["size"]:
                 if (elem is not title_elem and not is_footer
-                        and not is_table and not at_bottom):
+                        and not is_table and not is_exempt_role
+                        and not is_kicker_heuristic and not at_bottom):
                     if len(rec["text"].strip()) >= 4:
                         body_sizes.append(rec["size"])
             else:
@@ -667,6 +688,25 @@ def analyze_slide(zf, name, order, slide_no, cx, cy, min_body,
     if len(all_shapes) > 25:
         add_finding(findings, "P2", "layout", "SHAPE_DENSITY", order,
                     "本页形状 %d 个，信息过密" % len(all_shapes))
+
+    content_bottoms = []
+    for elem in top_shapes:
+        role = get_shape_role(elem)
+        if role in ("footer", "chrome") or is_footer_placeholder(elem):
+            continue
+        xfrm = shape_xfrm(elem)
+        if xfrm is None:
+            continue
+        ex, ey, ew, eh = xfrm
+        if eh > cy * 0.85 and ew > cx * 0.85:
+            continue
+        content_bottoms.append(ey + eh)
+    if order > 1 and chars >= 80 and len(content_bottoms) >= 3 and cy:
+        bottom_ratio = max(content_bottoms) / cy
+        if bottom_ratio < 0.55:
+            add_finding(findings, "P2", "layout", "VERTICAL_IMBALANCE", order,
+                        "内容集中在上半页（底部 %.0f%%），建议用 VStack/optical_center 平衡重心"
+                        % (bottom_ratio * 100))
 
     if cjk_chars > 600 or chars > 1200:
         add_finding(findings, "P1", "layout", "TEXT_DENSITY", order,
@@ -841,7 +881,7 @@ def audit(args):
         signatures.append(item["signature"])
         if item["title"]:
             titles.append(item["title"])
-        if item["title_x"] is not None:
+        if item["title_x"] is not None and item["order"] > 1 and item["chars"] >= 65:
             title_xs.append(item["title_x"] / EMU_IN)
             title_ys.append(item["title_y"] / EMU_IN)
         if item["chars"] < 80:

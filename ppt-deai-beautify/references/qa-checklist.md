@@ -15,9 +15,14 @@ python <skill_dir>/scripts/audit_deck.py deck.pptx --strict-notes --compact --md
 
 通过标准：**总分 ≥80**、**P0 = 0**、**背景闸门 = PASS**（退出码 `0`）。
 
-## Gate B：分级视觉抽检
+## Gate B：单图缩略图拼图验收
 
-默认只渲染并检查：**封面 + 图表/表格页 + 高密度页 + 审计报警页**（用户要求严格验收时全量目检）。
+```bash
+# Windows 自动优先本机 PowerPoint COM，次选 LibreOffice；输出 1 张 Contact Sheet 拼图
+python <skill_dir>/scripts/render_contact_sheet.py deck.pptx --cols 4
+```
+
+只读取 **1 张拼图** 即可全局复核：
 
 - [ ] 无文字溢出文本框、无元素重叠/遮挡
 - [ ] 标题位置全篇统一，页边距安全
