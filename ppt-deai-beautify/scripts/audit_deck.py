@@ -39,19 +39,24 @@ DEFAULT_CY = 6858000
 SHAPE_TAGS = {P + "sp", P + "pic", P + "graphicFrame", P + "grpSp", P + "cxnSp"}
 
 ALLOWED_FONTS = {
-    "思源黑体", "source han sans sc", "思源宋体", "source han serif sc",
+    "思源黑体", "source han sans sc", "noto sans sc",
+    "思源宋体", "source han serif sc", "noto serif sc",
+    "stzhongsong", "stsong", "stkaiti", "simsun", "youshebiaotihei",
     "阿里巴巴普惠体", "阿里巴巴普惠体 3.0", "alibaba puhuiti",
     "alibaba puhuiti 3.0", "misans", "misans vf", "oppo sans",
     "harmonyos sans sc", "harmonyos sans", "霞鹜文楷", "lxgw wenkai",
-    "得意黑", "smiley sans", "inter", "roboto", "open sans", "ibm plex sans",
-    "playfair display", "montserrat", "jetbrains mono",
+    "得意黑", "smiley sans",
+    "inter", "roboto", "open sans", "ibm plex sans",
+    "bahnschrift", "segoe ui", "segoe ui variable display",
+    "georgia", "garamond", "palatino linotype", "baskerville old face",
+    "playfair display", "montserrat",
+    "jetbrains mono", "cascadia mono", "consolas",
 }
 
-MONO_FONTS = {"jetbrains mono", "consolas", "source code pro"}
+MONO_FONTS = {"jetbrains mono", "cascadia mono", "consolas", "source code pro"}
 
 FORBIDDEN_FONTS = {
     "微软雅黑", "microsoft yahei", "苹方", "pingfang sc", "helvetica",
-    "方正", "汉仪",
 }
 
 OFFICE_BLUES = {"4472C4", "2F5597", "5B9BD5", "1F4E79", "9DC3E6"}
@@ -449,6 +454,15 @@ def get_title(top_shapes):
     for elem in top_shapes:
         if elem.tag != P + "sp":
             continue
+        if get_shape_role(elem) == "title":
+            text = text_of(elem).strip()
+            sizes = [r["size"] for r in run_records(elem) if r["size"]]
+            if text:
+                return text, (max(sizes) if sizes else None), shape_xfrm(elem), elem
+
+    for elem in top_shapes:
+        if elem.tag != P + "sp":
+            continue
         ph = elem.find(P + "nvSpPr/" + P + "nvPr/" + P + "ph")
         if ph is not None and ph.get("type") in ("title", "ctrTitle"):
             text = text_of(elem).strip()
@@ -458,6 +472,8 @@ def get_title(top_shapes):
     best = ("", None, None, None)
     for elem in top_shapes:
         if elem.tag != P + "sp":
+            continue
+        if get_shape_role(elem) in ("eyebrow", "meta", "footer", "hero", "chrome"):
             continue
         text = text_of(elem).strip()
         if not text:
@@ -906,9 +922,9 @@ def audit(args):
 
     if metrics:
         family_count = len([f for f in all_fonts if font_key(f) not in MONO_FONT_KEYS])
-        if family_count > 2:
+        if family_count > 3:
             add_finding(findings, "P1", "typography", "FONT_FAMILY_COUNT", 0,
-                        "字体家族 %d 个，建议 ≤2（等宽除外）" % family_count)
+                        "字体家族 %d 个，建议 ≤3（等宽除外）" % family_count)
         for font in sorted(all_fonts):
             key = font_key(font)
             if key in ALLOWED_FONT_KEYS or key in MONO_FONT_KEYS:
@@ -925,9 +941,9 @@ def audit(args):
                         "约 %d%% 的文字字号继承自母版，自动审计无法覆盖"
                         % round(total_unknown * 100 / total_runs))
 
-        if len(all_text_colors) > 3:
+        if len(all_text_colors) > 4:
             add_finding(findings, "P1", "color", "TEXT_COLOR_COUNT", 0,
-                        "全 deck 文字颜色 %d 种，建议 ≤3" % len(all_text_colors))
+                        "全 deck 文字颜色 %d 种，建议 ≤4（含深色反转页）" % len(all_text_colors))
 
         pure_text = [c for c in all_text_colors if c in ("000000", "FFFFFF")]
         pure_fill = [c for c in all_fill_colors if c in ("000000", "FFFFFF")]

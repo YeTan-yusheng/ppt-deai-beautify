@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "2.0",
   "canvas": {
     "aspect": "16:9",
     "width_in": 13.333,
@@ -15,32 +15,47 @@
   },
   "font_pool": {
     "cjk_sans": [
-      "思源黑体",
+      "Noto Sans SC",
       "Source Han Sans SC",
-      "阿里巴巴普惠体",
+      "思源黑体",
       "MiSans",
+      "阿里巴巴普惠体",
       "OPPO Sans",
       "HarmonyOS Sans SC"
     ],
     "cjk_serif_display": [
-      "思源宋体",
+      "Noto Serif SC",
       "Source Han Serif SC",
+      "思源宋体",
+      "STZhongsong",
+      "STSong",
+      "STKaiti",
       "霞鹜文楷",
       "LXGW WenKai",
       "得意黑",
-      "Smiley Sans"
+      "Smiley Sans",
+      "YouSheBiaoTiHei"
     ],
     "latin_sans": [
+      "Bahnschrift",
+      "Segoe UI",
+      "Segoe UI Variable Display",
       "Inter",
       "Roboto",
       "Open Sans",
       "IBM Plex Sans"
     ],
     "latin_display": [
+      "Georgia",
+      "Garamond",
+      "Palatino Linotype",
+      "Baskerville Old Face",
       "Playfair Display",
       "Montserrat"
     ],
     "mono": [
+      "Cascadia Mono",
+      "Consolas",
       "JetBrains Mono"
     ],
     "forbidden_as_primary": [
@@ -48,11 +63,9 @@
       "Microsoft YaHei",
       "苹方",
       "PingFang SC",
-      "Helvetica",
-      "方正",
-      "汉仪"
+      "Helvetica"
     ],
-    "max_families_per_deck": 2
+    "max_families_per_deck": 3
   },
   "styles": [
     {
@@ -61,22 +74,26 @@
       "mood": "理性、克制、强网格、极端字号对比、非对称",
       "colors": {
         "bg": "#F7F7F5",
-        "surface": "#FCFCFA",
-        "ink": "#111111",
-        "muted": "#6B6B6B",
+        "surface": "#EFEFEB",
+        "ink": "#141414",
+        "muted": "#666662",
         "accent": "#002FA7",
-        "accent2": "#E2231A",
-        "hairline": "#D8D8D4"
+        "accent2": "#D92B21",
+        "hairline": "#D6D6D0",
+        "dark_bg": "#11151E",
+        "dark_ink": "#F2F1EC",
+        "dark_muted": "#9AA3B2"
       },
       "fonts": {
-        "display": "思源黑体",
-        "body": "思源黑体",
-        "latin": "Inter",
-        "mono": "JetBrains Mono"
+        "display": "Noto Sans SC",
+        "body": "Noto Sans SC",
+        "latin": "Bahnschrift",
+        "latin_display": "Bahnschrift",
+        "mono": "Cascadia Mono"
       },
       "use_for": ["设计评审", "作品集", "品牌提案", "发布会"],
       "avoid": ["大量文字的报告", "情感叙事"],
-      "layout_traits": ["12/16 列网格", "发丝线", "左对齐", "超大标题", "大量留白", "无圆角无阴影无渐变"]
+      "layout_traits": ["12/16 列网格", "发丝线", "左对齐", "超大标题", "深浅撞色", "无圆角无阴影"]
     },
     {
       "id": "consulting",
@@ -84,68 +101,80 @@
       "mood": "结论先行、证据链、密集但有序",
       "colors": {
         "bg": "#FAFAF7",
-        "surface": "#F1F0EA",
+        "surface": "#F0EFEA",
         "ink": "#0F2A43",
-        "muted": "#5B6B7A",
+        "muted": "#566675",
         "accent": "#C4552D",
         "accent2": "#2E6E5E",
-        "hairline": "#D8D5CC"
+        "hairline": "#D6D3C9",
+        "dark_bg": "#0F2A43",
+        "dark_ink": "#F4F2EC",
+        "dark_muted": "#A9B8C7"
       },
       "fonts": {
-        "display": "思源黑体",
-        "body": "思源黑体",
-        "latin": "Inter",
-        "mono": null
+        "display": "Noto Serif SC",
+        "body": "Noto Sans SC",
+        "latin": "Segoe UI",
+        "latin_display": "Georgia",
+        "mono": "Cascadia Mono"
       },
       "use_for": ["商业汇报", "战略分析", "项目复盘", "融资路演"],
-      "avoid": ["轻松活动", "文化叙事", "情感演讲"],
-      "layout_traits": ["Action title", "一页一个 exhibit", "70/30 分栏", "来源行", "页码统一"]
+      "avoid": ["轻松活动", "纯人文思辨"],
+      "layout_traits": ["Action title", "一页一个 exhibit", "深蓝扉页撞色", "来源行", "页码统一"]
     },
     {
       "id": "magazine",
       "name": "杂志编辑",
-      "mood": "叙事、编辑感、非对称、大图、引文",
+      "mood": "叙事、人文、宋体标题、非对称、深浅节奏",
       "colors": {
-        "bg": "#F4EFE6",
-        "surface": "#EAE3D6",
-        "ink": "#1C1B19",
-        "muted": "#6E675C",
-        "accent": "#7A2E2E",
-        "accent2": "#5A5F44",
-        "hairline": "#CFC6B8"
+        "bg": "#F5F0E7",
+        "surface": "#EAE2D4",
+        "ink": "#1C1A17",
+        "muted": "#6B6358",
+        "accent": "#8A2C2C",
+        "accent2": "#4A5A46",
+        "hairline": "#CFC5B6",
+        "dark_bg": "#1B1917",
+        "dark_ink": "#F3EDE2",
+        "dark_muted": "#ABA294"
       },
       "fonts": {
-        "display": "思源宋体",
-        "body": "思源黑体",
-        "latin": "Inter",
-        "mono": null
+        "display": "Noto Serif SC",
+        "body": "Noto Sans SC",
+        "latin": "Georgia",
+        "latin_display": "Georgia",
+        "mono": "Cascadia Mono"
       },
-      "use_for": ["品牌故事", "文化内容", "人物访谈", "内容策划"],
-      "avoid": ["高密度数据", "严肃学术"],
-      "layout_traits": ["7/5 或 8/4 非对称", "大图跨栏", "引文页", "宽页边距", "杂志式页码"]
+      "use_for": ["观点分享", "AI与教育思辨", "品牌故事", "文化内容", "人物访谈"],
+      "avoid": ["超高密度财务报表"],
+      "layout_traits": ["宋体大标题", "Georgia 西文衬线", "深炭黑反转章节页", "大留白金句", "非对称撞色分栏"]
     },
     {
       "id": "warm-minimal",
       "name": "暖调极简",
-      "mood": "温和、安静、留白、少量元素",
+      "mood": "温和、安静、书刊感、留白",
       "colors": {
         "bg": "#F6F1E7",
-        "surface": "#EFE8DA",
-        "ink": "#2E2A26",
-        "muted": "#7A7268",
-        "accent": "#B4552D",
-        "accent2": "#7C8B6F",
-        "hairline": "#DDD5C7"
+        "surface": "#ECE5D7",
+        "ink": "#2B2723",
+        "muted": "#756D62",
+        "accent": "#A94F2A",
+        "accent2": "#5D6F56",
+        "hairline": "#D9D1C3",
+        "dark_bg": "#2B2723",
+        "dark_ink": "#F6F1E7",
+        "dark_muted": "#B5AA9C"
       },
       "fonts": {
-        "display": "思源黑体",
-        "body": "思源黑体",
-        "latin": "Inter",
-        "mono": null
+        "display": "Noto Serif SC",
+        "body": "Noto Sans SC",
+        "latin": "Palatino Linotype",
+        "latin_display": "Georgia",
+        "mono": "Cascadia Mono"
       },
       "use_for": ["培训", "个人分享", "生活方式", "内部复盘"],
-      "avoid": ["高密度数据", "强营销", "正式公文"],
-      "layout_traits": ["一页一观点", "40–50% 留白", "金句页可居中", "细线分隔", "不用卡片"]
+      "avoid": ["强营销", "正式公文"],
+      "layout_traits": ["一页一观点", "40–50% 留白", "宋体标题", "暖炭棕章节反转"]
     },
     {
       "id": "dark-tech",
@@ -158,109 +187,129 @@
         "muted": "#9AA4B2",
         "accent": "#3DDC97",
         "accent2": "#4D7CFE",
-        "hairline": "#2A3038"
+        "hairline": "#2A3038",
+        "dark_bg": "#0A0D12",
+        "dark_ink": "#F1EFEA",
+        "dark_muted": "#8E99AA"
       },
       "fonts": {
         "display": "MiSans",
         "body": "MiSans",
-        "latin": "Inter",
-        "mono": "JetBrains Mono"
+        "latin": "Segoe UI",
+        "latin_display": "Bahnschrift",
+        "mono": "Cascadia Mono"
       },
       "use_for": ["产品发布", "技术分享", "开发者大会"],
       "avoid": ["打印稿", "学术答辩", "正式公文"],
-      "layout_traits": ["深色底", "真实产品截图", "代码块", "发丝线网格", "最多一处微弱发光"]
+      "layout_traits": ["深色底", "真实产品截图", "等宽指标", "发丝线网格"]
     },
     {
       "id": "bold-poster",
       "name": "品牌海报",
-      "mood": "海报、超大字体、色块、口号",
+      "mood": "海报、超大字体、强撞色块、口号",
       "colors": {
-        "bg": "#FFFDF8",
-        "surface": "#111111",
-        "ink": "#111111",
-        "muted": "#5A5A5A",
-        "accent": "#FF4D00",
-        "accent2": "#FFD400",
-        "hairline": "#111111"
+        "bg": "#FBF9F2",
+        "surface": "#141414",
+        "ink": "#141414",
+        "muted": "#585854",
+        "accent": "#E84A0C",
+        "accent2": "#E6B800",
+        "hairline": "#141414",
+        "dark_bg": "#141414",
+        "dark_ink": "#FBF9F2",
+        "dark_muted": "#A3A39E"
       },
       "fonts": {
-        "display": "得意黑",
-        "body": "思源黑体",
-        "latin": "Montserrat",
-        "mono": null
+        "display": "YouSheBiaoTiHei",
+        "body": "Noto Sans SC",
+        "latin": "Bahnschrift",
+        "latin_display": "Bahnschrift",
+        "mono": "Cascadia Mono"
       },
       "use_for": ["活动宣传", "营销提案", "社媒封面", "招聘"],
       "avoid": ["学术", "正式汇报", "长文阅读"],
-      "layout_traits": ["96–200pt 大标题", "1–2 个色块", "对角线/错位", "字少", "全出血色块"]
+      "layout_traits": ["超大标题", "全幅撞色块", "强反差", "字少"]
     },
     {
       "id": "academic",
       "name": "学术答辩",
-      "mood": "严谨、清晰、可引用、低装饰",
+      "mood": "严谨、清晰、宋体标题、可引用",
       "colors": {
         "bg": "#FBFBF9",
-        "surface": "#F1F1EE",
+        "surface": "#F0F0EC",
         "ink": "#1A1A1A",
-        "muted": "#5F6368",
+        "muted": "#5A5E63",
         "accent": "#1F3A5F",
-        "accent2": "#B03A2E",
-        "hairline": "#D9D9D4"
+        "accent2": "#A6382E",
+        "hairline": "#D6D6D0",
+        "dark_bg": "#1F3A5F",
+        "dark_ink": "#F7F7F4",
+        "dark_muted": "#B5C3D6"
       },
       "fonts": {
-        "display": "思源宋体",
-        "body": "思源黑体",
-        "latin": "Inter",
-        "mono": null
+        "display": "Noto Serif SC",
+        "body": "Noto Sans SC",
+        "latin": "Georgia",
+        "latin_display": "Georgia",
+        "mono": "Consolas"
       },
       "use_for": ["论文答辩", "开题", "学术会议", "研究报告"],
       "avoid": ["营销", "活动", "轻松分享"],
-      "layout_traits": ["清晰层级", "编号章节", "公式与图表规范", "引用页", "页码"]
+      "layout_traits": ["清晰层级", "编号章节", "学院蓝扉页", "引用规范"]
     },
     {
       "id": "data-story",
       "name": "数据叙事",
       "mood": "一个图表一个结论、注释、叙事",
       "colors": {
-        "bg": "#F8FAFC",
-        "surface": "#FCFDFE",
-        "ink": "#111827",
-        "muted": "#6B7280",
+        "bg": "#F7F9FC",
+        "surface": "#EDF1F6",
+        "ink": "#121A26",
+        "muted": "#5F6B7A",
         "accent": "#1D4ED8",
-        "accent2": "#D97706",
-        "hairline": "#E2E8F0"
+        "accent2": "#C97208",
+        "hairline": "#D8E0EA",
+        "dark_bg": "#121A26",
+        "dark_ink": "#F2F5FA",
+        "dark_muted": "#9AA7B8"
       },
       "fonts": {
-        "display": "思源黑体",
-        "body": "思源黑体",
-        "latin": "Inter",
-        "mono": "JetBrains Mono"
+        "display": "Noto Sans SC",
+        "body": "Noto Sans SC",
+        "latin": "Segoe UI",
+        "latin_display": "Bahnschrift",
+        "mono": "Cascadia Mono"
       },
       "use_for": ["季度汇报", "增长复盘", "运营分析", "投资路演"],
       "avoid": ["纯概念", "文化叙事"],
-      "layout_traits": ["图表 60–70%", "左上或上方写结论", "关键点注释", "来源行", "一页一个洞察"]
+      "layout_traits": ["图表 60–70%", "关键点注释", "深海军蓝扉页", "来源行"]
     },
     {
       "id": "eastern-elegant",
       "name": "东方雅致",
       "mood": "宣纸、宋体、朱砂、留白、雅",
       "colors": {
-        "bg": "#F5F1E8",
-        "surface": "#EDE7DA",
-        "ink": "#1F1E1B",
-        "muted": "#6B6459",
-        "accent": "#A6402D",
-        "accent2": "#3E4A52",
-        "hairline": "#D6CDBD"
+        "bg": "#F4EFE6",
+        "surface": "#EAE2D3",
+        "ink": "#1E1D1A",
+        "muted": "#696256",
+        "accent": "#A23B2A",
+        "accent2": "#35454F",
+        "hairline": "#D4CBB9",
+        "dark_bg": "#1E2226",
+        "dark_ink": "#F2ECE1",
+        "dark_muted": "#A9A195"
       },
       "fonts": {
-        "display": "思源宋体",
-        "body": "思源黑体",
-        "latin": "Inter",
-        "mono": null
+        "display": "Noto Serif SC",
+        "body": "Noto Sans SC",
+        "latin": "Garamond",
+        "latin_display": "Garamond",
+        "mono": "Cascadia Mono"
       },
       "use_for": ["文化", "教育", "品牌故事", "节气活动"],
       "avoid": ["科技产品", "高密度数据"],
-      "layout_traits": ["非对称", "可竖排标题", "朱砂点/印章唯一强调", "大量留白", "细线分隔"]
+      "layout_traits": ["宣纸+墨色", "朱砂印章点", "黛青深底扉页", "大留白"]
     }
   ]
 }

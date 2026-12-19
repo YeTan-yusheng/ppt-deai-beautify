@@ -81,12 +81,77 @@ def set_role(shape, role: str | None) -> None:
         cNvPr.set("descr", f"role:{role}")
 
 
+_INSTALLED_FONTS_CACHE: set[str] | None = None
+
+
+def get_installed_fonts() -> set[str]:
+    """Return installed font family names (Windows GDI/PowerShell cached)."""
+    global _INSTALLED_FONTS_CACHE
+    if _INSTALLED_FONTS_CACHE is not None:
+        return _INSTALLED_FONTS_CACHE
+    found: set[str] = set()
+    try:
+        import sys
+        import subprocess
+        if sys.platform == "win32":
+            out = subprocess.check_output(
+                ["powershell", "-NoProfile", "-Command",
+                 "Add-Type -AssemblyName System.Drawing; (New-Object System.Drawing.Text.InstalledFontCollection).Families | ForEach-Object { $_.Name }"],
+                text=True, encoding="utf-8", errors="ignore", timeout=8,
+            )
+            found = {line.strip() for line in out.splitlines() if line.strip()}
+    except Exception:
+        pass
+    _INSTALLED_FONTS_CACHE = found
+    return found
+
+
+def resolve_font(preferred: str | None, fallbacks: Sequence[str], default: str) -> str:
+    """Pick preferred font if installed locally, otherwise first installed fallback."""
+    installed = get_installed_fonts()
+    if not installed:
+        return preferred or default
+    lower_map = {name.lower(): name for name in installed}
+    for cand in [preferred, *fallbacks]:
+        if cand and cand.lower() in lower_map:
+            return lower_map[cand.lower()]
+    return preferred or default
+
+
 def load_style(style_id: str) -> dict:
-    """Load one style dict (colors + fonts) from assets/palettes.json."""
+    """Load one style dict (colors + fonts) from assets/palettes.json with local font resolution."""
     data = json.loads(PALETTES_PATH.read_text(encoding="utf-8"))
     for style in data.get("styles", []):
         if style["id"] == style_id or style["name"] == style_id:
-            return style
+            s = json.loads(json.dumps(style))
+            f = s.get("fonts", {})
+            f["display"] = resolve_font(
+                f.get("display"),
+                ("Noto Serif SC", "STZhongsong", "Noto Sans SC", "MiSans", "STSong"),
+                "Noto Serif SC",
+            )
+            f["body"] = resolve_font(
+                f.get("body"),
+                ("Noto Sans SC", "MiSans", "Noto Serif SC", "STSong"),
+                "Noto Sans SC",
+            )
+            f["latin"] = resolve_font(
+                f.get("latin"),
+                ("Georgia", "Segoe UI", "Bahnschrift", "Calibri"),
+                "Segoe UI",
+            )
+            f["latin_display"] = resolve_font(
+                f.get("latin_display") or f.get("latin"),
+                ("Georgia", "Palatino Linotype", "Bahnschrift", "Segoe UI"),
+                f["latin"],
+            )
+            f["mono"] = resolve_font(
+                f.get("mono"),
+                ("Cascadia Mono", "Consolas"),
+                "Consolas",
+            )
+            s["fonts"] = f
+            return s
     valid = ", ".join(s["id"] for s in data.get("styles", []))
     raise KeyError(f"Unknown style '{style_id}'. Valid: {valid}")
 
@@ -729,7 +794,7 @@ def add_slide_header(
         slide, title,
         Inches(MARGIN_X), Inches(y), Inches(title_w), Inches(th),
         size_pt=title_pt, color_hex=colors["ink"],
-        latin=fonts["latin"], ea=fonts["display"],
+        latin=fonts.get("latin_display", fonts["latin"]), ea=fonts["display"],
         bold=True, line_spacing=1.15, role="title",
     )
     y += th + 0.06
@@ -887,8 +952,8 @@ def add_quadrant_matrix(
     """Draw a 2x2 strategic matrix (order: TL=0, TR=1, BL=2, BR=3) with 1 tinted highlight."""
     colors = style["colors"]
     fonts = style["fonts"]
-    pad_l = 0.96
-    pad_b = 0.42
+    pad_l = 1.18
+    pad_b = 0.44
     mw = width_in - pad_l
     mh = height_in - pad_b
     mx = left_in + pad_l
@@ -1219,6 +1284,134 @@ def add_chart_clean(
         pass
 
     return gf
+
+
+def add_dark_section_slide(
+    prs: Presentation,
+    number: str,
+    title: str,
+    subtitle: str | None,
+    style: dict,
+    eyebrow: str | None = None,
+):
+    """Add a full-bleed dark contrast divider slide (no header chrome or breadcrumbs)."""
+    c = style["colors"]
+    f = style["fonts"]
+    bg = c.get("dark_bg", "#1B1917")
+    ink = c.get("dark_ink", "#F4F0E8")
+    muted = c.get("dark_muted", "#A8A095")
+    slide = add_blank_slide(prs, bg)
+
+    # Oversized decorative serif number in top-right / left anchor
+    add_text(
+        slide, number,
+        Inches(0.8), Inches(1.45), Inches(4.5), Inches(2.2),
+        size_pt=128, color_hex=c["accent"],
+        latin=f.get("latin_display", f["latin"]), ea=f["display"],
+        bold=True, line_spacing=0.95, role="hero",
+    )
+    y = 3.65
+    if eyebrow:
+        add_eyebrow(slide, eyebrow, Inches(0.85), Inches(y), Inches(9.0), style=style, color_hex=muted, size_pt=11.5)
+        y += 0.34
+    _, th, _ = measure_text_lines(title, 10.6, 46, line_spacing=1.16)
+    add_text(
+        slide, title,
+        Inches(0.85), Inches(y), Inches(10.6), Inches(th),
+        size_pt=46, color_hex=ink,
+        latin=f.get("latin_display", f["latin"]), ea=f["display"],
+        bold=True, line_spacing=1.16, role="title",
+    )
+    y += th + 0.22
+    add_hairline(slide, Inches(0.85), Inches(y), Inches(1.6), color_hex=c["accent"], width_pt=2.5)
+    y += 0.26
+    if subtitle:
+        add_text(
+            slide, subtitle,
+            Inches(0.85), Inches(y), Inches(9.5), Inches(1.0),
+            size_pt=20, color_hex=muted,
+            latin=f["latin"], ea=f["body"], line_spacing=1.4, role="caption",
+        )
+    return slide
+
+
+def add_editorial_split_bg(
+    slide,
+    style: dict,
+    split_ratio: float = 0.42,
+    dark_left: bool = True,
+) -> float:
+    """Paint a dramatic two-tone editorial split background (returns split_x_in)."""
+    c = style["colors"]
+    dark = c.get("dark_bg", "#1B1917")
+    split_x = SLIDE_W_IN * split_ratio
+    if dark_left:
+        add_rect(slide, Inches(0), Inches(0), Inches(split_x), Inches(SLIDE_H_IN), fill_hex=dark, role="chrome")
+    else:
+        add_rect(slide, Inches(split_x), Inches(0), Inches(SLIDE_W_IN - split_x), Inches(SLIDE_H_IN), fill_hex=dark, role="chrome")
+    return split_x
+
+
+def add_columns_band(
+    slide,
+    items: Sequence[tuple[str, str, str]],
+    style: dict,
+    left_in: float = MARGIN_X,
+    top_in: float = 2.0,
+    width_in: float = CONTENT_W,
+    gap_in: float = 0.42,
+    accent_top: bool = True,
+    surface_bg: bool = False,
+) -> None:
+    """Render 2-4 horizontal editorial columns: (kicker/num, heading, body_markup).
+
+    Breaks the monotony of repeating vertical 01/02/03 hairline lists.
+    """
+    c = style["colors"]
+    f = style["fonts"]
+    n = len(items)
+    if n == 0:
+        return
+    cols = split_columns([1] * n, left_in=left_in, total_width_in=width_in, gap_in=gap_in)
+    for idx, ((cx, cw), (kicker, heading, body)) in enumerate(zip(cols, items)):
+        y = top_in
+        inner_x = cx
+        inner_w = cw
+        if surface_bg:
+            _, bh, _ = measure_text_lines(body, cw - 0.44, 18.0, line_spacing=1.42)
+            box_h = max(2.6, 1.35 + bh + 0.35)
+            add_rect(slide, Inches(cx), Inches(y), Inches(cw), Inches(box_h), fill_hex=c["surface"], role="chrome")
+            inner_x = cx + 0.22
+            inner_w = cw - 0.44
+        if accent_top:
+            bar_clr = c["accent"] if idx == 0 else c["hairline"]
+            add_hairline(slide, Inches(cx), Inches(y), Inches(cw), color_hex=bar_clr, width_pt=2.5 if idx == 0 else 1.25)
+            y += 0.26
+        elif surface_bg:
+            y += 0.24
+        add_text(
+            slide, kicker,
+            Inches(inner_x), Inches(y), Inches(inner_w), Inches(0.62),
+            size_pt=36, color_hex=c["accent"] if idx == 0 else c["muted"],
+            latin=f.get("latin_display", f["latin"]), ea=f["display"],
+            bold=True, line_spacing=1.0, role="hero",
+        )
+        y += 0.68
+        _, hh, _ = measure_text_lines(heading, inner_w, 22, line_spacing=1.2)
+        add_text(
+            slide, heading,
+            Inches(inner_x), Inches(y), Inches(inner_w), Inches(hh),
+            size_pt=22, color_hex=c["ink"],
+            latin=f.get("latin_display", f["latin"]), ea=f["display"],
+            bold=True, line_spacing=1.2, role="caption",
+        )
+        y += hh + 0.14
+        _, bh, _ = measure_text_lines(body, inner_w, 18.0, line_spacing=1.45)
+        add_rich_text(
+            slide, body,
+            Inches(inner_x), Inches(y), Inches(inner_w), Inches(bh),
+            style=style, size_pt=18.0, line_spacing=1.45, space_after_pt=6, role="body",
+        )
 
 
 def add_source_footer(

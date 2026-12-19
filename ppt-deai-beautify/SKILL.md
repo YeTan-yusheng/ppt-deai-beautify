@@ -22,14 +22,14 @@ description: PPT 去 AI 味与美化：诊断并改造 .pptx 的版式、配色�
 
 1. **16:9**：13.333 × 7.5 in；4:3 必须重排，禁拉伸。
 2. **原生可编辑**：真文本框/图表/表格；禁文字转图、整页贴图。
-3. **可商用字体**：安全池（思源黑体/宋体、MiSans、阿里巴巴普惠体、OPPO Sans、HarmonyOS Sans SC、霞鹜文楷、得意黑 + Inter/Roboto/Open Sans/IBM Plex Sans）；每稿 ≤2 家族（等宽 `JetBrains Mono` 除外）；禁微软雅黑/苹方/Helvetica/方正/汉仪。
+3. **真实热门字体（防回退）**：优先使用本机真名 `Noto Serif SC`（思源宋体）、`Noto Sans SC`（思源黑体）、`STZhongsong`、`MiSans`、`YouSheBiaoTiHei` + 西文 `Georgia` / `Garamond` / `Bahnschrift` / `Segoe UI`（等宽 `Cascadia Mono` / `Consolas`）。**必须通过 `deck_kit.load_style()` 自动解析本机已安装字体**，禁盲写中文别名导致静默回退；每稿 ≤3 家族（等宽除外）。
 4. **字号与角色层级**：正文 ≥18pt（硬下限）；内页标题 32–44pt（≥正文 2×）；眉标/标签 `role:eyebrow`/`meta` 11–12pt、图注/批注/表格 `role:caption`/`annotation` 12–16pt、来源/页脚 `role:footer` 10–12pt 均豁免正文下限。
-5. **颜色**：禁纯黑 `#000000` / 纯白 `#FFFFFF`（用墨色/纸白）及 Office 默认蓝；1 强调色 + 中性色；60-30-10；正文只用中性色；全稿文字颜色 ≤3 种。
+5. **颜色与深浅节奏**：禁纯黑 `#000000` / 纯白 `#FFFFFF` 及 Office 默认蓝；1 强调色 + 中性色；全稿文字颜色 ≤4 种（含深色反转页）。**每 8–10 页至少包含 2 页深色反转/双色撞色呼吸页**（`add_dark_section_slide` / `add_editorial_split_bg`），打破全稿同一底色与页眉线的文档感。
 6. **强调**：只用加粗或唯一强调色；禁逐句换色、渐变文字。
 7. **一页一观点**：标题写结论（action title）；删到不能再删。
 8. **卡片克制**：仅 2–4 个真正并列项使用；禁圆角+阴影同时出现；优先发丝线、留白、表格、双栏。
 9. **零备注**：新生成/重写页备注必须为空，禁访问 `slide.notes_slide`（会创建备注页）；原稿已有备注保留。
-10. **真实感**：≥3 种版式轮换，密度有“低—高—低”节奏；用真实照片/截图/数据，禁通用 AI 插画。
+10. **真实感与反克隆**：≥4 种版式轮换；**`01/02/03` 垂直发丝线列表全稿最多用 1 次**，其他并列内容改用 `add_columns_band()` 水平多列/撞色分栏/表格；用真实照片/截图/数据，禁通用 AI 插画。
 11. **纯色背景**：显式设置每页 `p:bg` 为 `solidFill`；禁渐变/光斑/网格/点阵/玻璃拟态/透明/发光层；全出血照片作 `p:pic` + 70–80% 遮罩。
 12. **模板只借结构**：保留页面序列/网格/层级；替换背景、字体、颜色、装饰与库存图；确认授权。
 
@@ -42,7 +42,8 @@ description: PPT 去 AI 味与美化：诊断并改造 .pptx 的版式、配色�
 | 数据复盘 / 运营 / 路演 | `data-story` | `consulting` |
 | 产品发布 / 技术分享 | `dark-tech` | `swiss-grid` |
 | 品牌 / 营销 / 活动 | `bold-poster` | `magazine` |
-| 文化 / 教育 / 故事 | `magazine` | `eastern-elegant` |
+| 观点分享 / 人文 / AI 思辨 / 故事 | `magazine` | `eastern-elegant` |
+| 文化 / 教育 / 品牌故事 | `magazine` | `eastern-elegant` |
 | 培训 / 分享 / 内部 | `warm-minimal` | `magazine` |
 | 设计评审 / 作品集 | `swiss-grid` | `bold-poster` |
 
