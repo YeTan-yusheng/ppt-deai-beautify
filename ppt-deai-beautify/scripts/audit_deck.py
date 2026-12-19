@@ -585,13 +585,15 @@ def analyze_slide(zf, name, order, slide_no, cx, cy, min_body,
 
         xfrm = shape_xfrm(elem)
         is_footer = is_footer_placeholder(elem)
+        is_table = elem.find(".//" + A + "tbl") is not None
         at_bottom = xfrm is not None and xfrm[1] + xfrm[3] > cy - int(0.9 * EMU_IN)
         for rec in run_records(elem):
             total_runs += 1
             if rec["color"]:
                 text_colors.add(rec["color"])
             if rec["size"]:
-                if elem is not title_elem and not is_footer and not at_bottom:
+                if (elem is not title_elem and not is_footer
+                        and not is_table and not at_bottom):
                     if len(rec["text"].strip()) >= 4:
                         body_sizes.append(rec["size"])
             else:
@@ -1183,8 +1185,36 @@ def parse_args():
                         help="把任何备注都视为 P0")
     parser.add_argument("--template", action="store_true",
                         help="模板体检模式：忽略占位符/文案类问题，只检查设计")
+    parser.add_argument("--compact", action="store_true",
+                        help="精简 stdout 输出：按错误码聚合问题与页码，减少上下文消耗")
     parser.add_argument("--debug", action="store_true", help="显示异常堆栈")
     return parser.parse_args()
+
+
+def print_compact(result):
+    status = "PASS" if result["passed"] else "FAIL"
+    bg = "PASS" if result["background_gate"] else f"FAIL({result['background_issues']})"
+    mode = " [template]" if result.get("mode") == "template" else ""
+    print(f"[audit]{mode} {result['file']} | {result['slide_count']}p | "
+          f"{result['total']}/100 ({result['grade']}) {status} | "
+          f"P0={result['p0']} P1={result['p1']} P2={result['p2']} | BG={bg}")
+    print(f"[audit] fonts: {', '.join(result['fonts']) or 'none'} | "
+          f"text_colors={len(result['text_colors'])} | charts={result['charts']} pics={result['pictures']}")
+    groups = {}
+    for f in result["findings"]:
+        key = (f["severity"], f["code"])
+        entry = groups.setdefault(key, {"slides": [], "sample": f["message"]})
+        if f["slide"] == 0:
+            if "global" not in entry["slides"]:
+                entry["slides"].append("global")
+        elif f["slide"] not in entry["slides"]:
+            entry["slides"].append(f["slide"])
+    order = {"P0": 0, "P1": 1, "P2": 2}
+    for (sev, code), entry in sorted(groups.items(), key=lambda kv: (order[kv[0][0]], kv[0][1])):
+        slides_str = ",".join(str(s) for s in entry["slides"][:12])
+        if len(entry["slides"]) > 12:
+            slides_str += f",+{len(entry['slides']) - 12}"
+        print(f"  {sev} {code} [{slides_str}]: {entry['sample']}")
 
 
 def main():
@@ -1211,6 +1241,14 @@ def main():
     if args.json_path:
         Path(args.json_path).write_text(
             json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    if args.compact:
+        print_compact(result)
+        if args.md:
+            print("[audit] Markdown: %s" % args.md)
+        if args.json_path:
+            print("[audit] JSON: %s" % args.json_path)
+        return 0 if result["passed"] else 1
 
     print("[audit] %s" % result["file"])
     if result.get("mode") == "template":
