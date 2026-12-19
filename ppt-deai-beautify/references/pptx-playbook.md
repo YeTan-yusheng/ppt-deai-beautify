@@ -54,9 +54,14 @@ body_y = dk.add_slide_header(
 | `add_process_track(slide, steps, style, left_in, top_in, width_in, active_idx=None)` | 横向里程碑轨道（基线 + 节点圆点 + 动词标题 + 交付物） |
 | `add_pull_quote(slide, quote, attribution, style, left_in, top_in, width_in)` | 左侧 `3pt` 强调色竖线引文块 |
 | `add_table_clean(..., highlight_col=None)` | 发丝线表格（文字左对齐、数字右对齐、支持高亮推荐列） |
+| `add_image_cover(slide, img_path, x, y, w, h, focus=(0.5,0.5), caption, style)` | Pillow `object-fit: cover` 焦点裁切插图（零拉伸变形）+ 精致图注 |
+| `add_image_placeholder(slide, x, y, w, h, style, hint, ratio_label)` | 无真实图片时的克制留白占位槽（`surface` 底 + 裁切角标 + 比例与取图提示） |
+| `add_photo_split(slide, title, body_markup, style, img_path=None, img_side="left", img_ratio=0.46, eyebrow, caption, img_hint)` | 统一浅色底图文分栏页（有图自动裁切，无图自动落占位槽） |
+| `add_soft_section_slide(prs, number, title, subtitle, style, eyebrow, img_path=None, img_hint=...)` | **推荐**的同色系柔和章节/金句页（无刺眼黑白反转） |
 
 ## 4. 关键纪律
 
+- **底色统一**：浅色风格全稿保持统一浅纸底（仅用 `bg` / `surface` 柔和微差做层次），**禁止强行插黑底反转页或左黑右白对切**。
 - **语义角色**：`deck_kit` 自动写入 `cNvPr/@descr = "role:<name>"`；`audit_deck.py` 对 `eyebrow/caption/annotation/meta/footer/hero/chrome` 豁免正文 ≥18pt 检查。
 - **备注禁令**：探测备注只用 `slide.has_notes_slide`，禁访问 `slide.notes_slide`。
 - **单图验收**：落版后先跑 `audit_deck.py --strict-notes --compact`，再跑 `render_contact_sheet.py` 生成 1 张拼图目检。

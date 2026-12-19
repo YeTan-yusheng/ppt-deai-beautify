@@ -1340,16 +1340,252 @@ def add_editorial_split_bg(
     style: dict,
     split_ratio: float = 0.42,
     dark_left: bool = True,
+    use_dark: bool = False,
 ) -> float:
-    """Paint a dramatic two-tone editorial split background (returns split_x_in)."""
+    """Paint a subtle two-tone split background (defaults to soft bg/surface, never harsh dark/light)."""
     c = style["colors"]
-    dark = c.get("dark_bg", "#1B1917")
+    tone = c.get("dark_bg", "#1B1917") if use_dark else c.get("surface", "#EAE2D4")
     split_x = SLIDE_W_IN * split_ratio
     if dark_left:
-        add_rect(slide, Inches(0), Inches(0), Inches(split_x), Inches(SLIDE_H_IN), fill_hex=dark, role="chrome")
+        add_rect(slide, Inches(0), Inches(0), Inches(split_x), Inches(SLIDE_H_IN), fill_hex=tone, role="chrome")
     else:
-        add_rect(slide, Inches(split_x), Inches(0), Inches(SLIDE_W_IN - split_x), Inches(SLIDE_H_IN), fill_hex=dark, role="chrome")
+        add_rect(slide, Inches(split_x), Inches(0), Inches(SLIDE_W_IN - split_x), Inches(SLIDE_H_IN), fill_hex=tone, role="chrome")
     return split_x
+
+
+def _crop_cover_image(
+    img_path: str | Path,
+    target_w_in: float,
+    target_h_in: float,
+    focus: tuple[float, float] = (0.5, 0.5),
+    dpi: int = 180,
+) -> Path:
+    """Crop an image with object-fit: cover around focus (fx, fy) so it never stretches."""
+    import tempfile
+    from PIL import Image, ImageOps
+
+    src = Path(img_path)
+    im = Image.open(src)
+    im = ImageOps.exif_transpose(im).convert("RGB")
+    iw, ih = im.size
+    target_ratio = target_w_in / max(0.01, target_h_in)
+    src_ratio = iw / max(1, ih)
+
+    fx = max(0.0, min(1.0, focus[0]))
+    fy = max(0.0, min(1.0, focus[1]))
+
+    if src_ratio > target_ratio:
+        new_w = int(round(ih * target_ratio))
+        left = int(round((iw - new_w) * fx))
+        left = max(0, min(iw - new_w, left))
+        crop_box = (left, 0, left + new_w, ih)
+    else:
+        new_h = int(round(iw / target_ratio))
+        top = int(round((ih - new_h) * fy))
+        top = max(0, min(ih - new_h, top))
+        crop_box = (0, top, iw, top + new_h)
+
+    cropped = im.crop(crop_box)
+    max_w = max(400, int(round(target_w_in * dpi)))
+    max_h = max(300, int(round(target_h_in * dpi)))
+    if cropped.width > max_w or cropped.height > max_h:
+        cropped = cropped.resize((max_w, max_h), Image.Resampling.LANCZOS)
+
+    tmp = tempfile.NamedTemporaryFile(prefix="dk_crop_", suffix=".png", delete=False)
+    tmp.close()
+    out_path = Path(tmp.name)
+    cropped.save(out_path, "PNG", optimize=True)
+    return out_path
+
+
+def _aspect_label(w_in: float, h_in: float) -> str:
+    r = w_in / max(0.01, h_in)
+    for label, val in (("16:9", 16 / 9), ("3:2", 1.5), ("4:3", 4 / 3), ("1:1", 1.0), ("4:5", 0.8), ("3:4", 0.75), ("2:3", 2 / 3)):
+        if abs(r - val) < 0.09:
+            return label
+    return f"{r:.2f}:1"
+
+
+def add_image_cover(
+    slide,
+    img_path: str | Path,
+    left_in: float,
+    top_in: float,
+    width_in: float,
+    height_in: float,
+    focus: tuple[float, float] = (0.5, 0.5),
+    caption: str | None = None,
+    style: dict | None = None,
+    dpi: int = 180,
+):
+    """Insert a real photo cropped via object-fit: cover (no distortion) with optional caption."""
+    try:
+        cropped_path = _crop_cover_image(img_path, width_in, height_in, focus=focus, dpi=dpi)
+        pic = slide.shapes.add_picture(str(cropped_path), Inches(left_in), Inches(top_in), Inches(width_in), Inches(height_in))
+        try:
+            cropped_path.unlink(missing_ok=True)
+        except Exception:
+            pass
+    except ImportError:
+        pic = slide.shapes.add_picture(str(img_path), Inches(left_in), Inches(top_in), Inches(width_in), Inches(height_in))
+    set_role(pic, "media")
+    if caption and style:
+        c = style["colors"]
+        f = style["fonts"]
+        add_text(
+            slide, caption,
+            Inches(left_in), Inches(top_in + height_in + 0.08), Inches(width_in), Inches(0.28),
+            size_pt=11.5, color_hex=c["muted"],
+            latin=f["latin"], ea=f["body"], line_spacing=1.2, role="caption",
+        )
+    return pic
+
+
+def add_image_placeholder(
+    slide,
+    left_in: float,
+    top_in: float,
+    width_in: float,
+    height_in: float,
+    style: dict,
+    hint: str = "真实摄影 / 产品截图占位",
+    ratio_label: str | None = None,
+):
+    """Insert a clean, understated image placeholder slot with aspect ratio & photo guidance."""
+    c = style["colors"]
+    f = style["fonts"]
+    add_rect(slide, Inches(left_in), Inches(top_in), Inches(width_in), Inches(height_in), fill_hex=c["surface"], role="chrome")
+    add_rect(slide, Inches(left_in), Inches(top_in), Inches(width_in), Inches(height_in), line_hex=c["hairline"], line_pt=1.0, role="chrome")
+
+    # Subtle minimalist corner ticks (editorial crop-mark feel)
+    tick = 0.22
+    for tx, ty, dx, dy in (
+        (left_in + 0.14, top_in + 0.14, 1, 1),
+        (left_in + width_in - 0.14, top_in + 0.14, -1, 1),
+        (left_in + 0.14, top_in + height_in - 0.14, 1, -1),
+        (left_in + width_in - 0.14, top_in + height_in - 0.14, -1, -1),
+    ):
+        hx = tx if dx > 0 else tx - tick
+        vx = tx if dx > 0 else tx - (1.0 / 72.0)
+        vy = ty if dy > 0 else ty - tick
+        add_hairline(slide, Inches(hx), Inches(ty), Inches(tick), color_hex=c["muted"], width_pt=1.0, role="chrome")
+        add_hairline(slide, Inches(vx), Inches(vy), Inches(tick), color_hex=c["muted"], width_pt=1.0, vertical=True, role="chrome")
+
+    r_lbl = ratio_label or _aspect_label(width_in, height_in)
+    mid_y = top_in + height_in * 0.42
+    add_eyebrow(
+        slide, f"IMAGE · {r_lbl}",
+        Inches(left_in + 0.3), Inches(mid_y - 0.14), Inches(width_in - 0.6),
+        style=style, color_hex=c["muted"], size_pt=11.0, align=PP_ALIGN.CENTER,
+    )
+    add_text(
+        slide, hint,
+        Inches(left_in + 0.4), Inches(mid_y + 0.16), Inches(width_in - 0.8), Inches(0.65),
+        size_pt=13.0, color_hex=c["muted"],
+        latin=f["latin"], ea=f["body"], align=PP_ALIGN.CENTER, line_spacing=1.35, role="meta",
+    )
+
+
+def add_photo_split(
+    slide,
+    title: str,
+    body_markup: str,
+    style: dict,
+    img_path: str | Path | None = None,
+    img_side: str = "left",
+    img_ratio: float = 0.46,
+    eyebrow: str | None = None,
+    caption: str | None = None,
+    img_hint: str = "建议放入真实摄影或场景截图（可一键替换）",
+    focus: tuple[float, float] = (0.5, 0.5),
+    top_in: float = 0.72,
+    height_in: float = 5.65,
+) -> None:
+    """Same-tone editorial split: cropped real photo (or clean placeholder) + serif title + copy."""
+    c = style["colors"]
+    f = style["fonts"]
+    gap = 0.60
+    usable = CONTENT_W - gap
+    img_w = usable * img_ratio
+    txt_w = usable - img_w
+
+    if img_side == "left":
+        img_x = MARGIN_X
+        txt_x = MARGIN_X + img_w + gap
+    else:
+        txt_x = MARGIN_X
+        img_x = MARGIN_X + txt_w + gap
+
+    if img_path and Path(img_path).exists():
+        add_image_cover(slide, img_path, img_x, top_in, img_w, height_in, focus=focus, caption=caption, style=style)
+    else:
+        add_image_placeholder(slide, img_x, top_in, img_w, height_in, style=style, hint=img_hint)
+
+    vs = VStack(slide, txt_x, txt_w, start_y_in=top_in + 0.35, gap_in=0.22, style=style)
+    if eyebrow:
+        vs.add_eyebrow(eyebrow, color_hex=c["accent"])
+    vs.add_text(title, size_pt=38, bold=True, display=True, line_spacing=1.18, role="title")
+    vs.add_hairline(color_hex=c["accent"], width_pt=2.0, gap_after=0.20)
+    vs.add_rich_text(body_markup, size_pt=19, line_spacing=1.50, space_after_pt=12)
+
+
+def add_soft_section_slide(
+    prs: Presentation,
+    number: str,
+    title: str,
+    subtitle: str | None,
+    style: dict,
+    eyebrow: str | None = None,
+    img_path: str | Path | None = None,
+    img_hint: str | None = "建议放入氛围摄影 / 章节主图（保持与主色协调）",
+    focus: tuple[float, float] = (0.5, 0.5),
+):
+    """Unified light-tone section/quote divider (NO harsh dark inversion)."""
+    c = style["colors"]
+    f = style["fonts"]
+    slide = add_blank_slide(prs, c["bg"])
+
+    # Gentle right-hand surface/photo band for calm editorial rhythm
+    if img_path and Path(img_path).exists():
+        add_image_cover(slide, img_path, 8.2, 0.0, 5.133, 7.5, focus=focus, style=style)
+        txt_w = 6.9
+    elif img_hint:
+        add_image_placeholder(slide, 8.35, 0.85, 4.38, 5.8, style=style, hint=img_hint)
+        txt_w = 7.1
+    else:
+        add_rect(slide, Inches(0), Inches(0), Inches(13.333), Inches(7.5), fill_hex=c["surface"], role="chrome")
+        txt_w = 9.8
+
+    add_text(
+        slide, number,
+        Inches(0.8), Inches(1.45), Inches(4.5), Inches(1.9),
+        size_pt=112, color_hex=c["accent"],
+        latin=f.get("latin_display", f["latin"]), ea=f["display"],
+        bold=True, line_spacing=0.95, role="hero",
+    )
+    y = 3.35
+    if eyebrow:
+        add_eyebrow(slide, eyebrow, Inches(0.85), Inches(y), Inches(txt_w), style=style, color_hex=c["muted"], size_pt=11.5)
+        y += 0.34
+    _, th, _ = measure_text_lines(title, txt_w, 40, line_spacing=1.20)
+    add_text(
+        slide, title,
+        Inches(0.85), Inches(y), Inches(txt_w), Inches(th),
+        size_pt=40, color_hex=c["ink"],
+        latin=f.get("latin_display", f["latin"]), ea=f["display"],
+        bold=True, line_spacing=1.20, role="title",
+    )
+    y += th + 0.22
+    add_hairline(slide, Inches(0.85), Inches(y), Inches(1.6), color_hex=c["accent"], width_pt=2.0)
+    y += 0.24
+    if subtitle:
+        add_text(
+            slide, subtitle,
+            Inches(0.85), Inches(y), Inches(txt_w), Inches(1.0),
+            size_pt=18.5, color_hex=c["muted"],
+            latin=f["latin"], ea=f["body"], line_spacing=1.45, role="caption",
+        )
+    return slide
 
 
 def add_columns_band(
