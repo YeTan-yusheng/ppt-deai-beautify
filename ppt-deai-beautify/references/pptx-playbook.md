@@ -62,6 +62,7 @@ body_y = dk.add_slide_header(
 ## 4. 关键纪律
 
 - **底色统一**：浅色风格全稿保持统一浅纸底（仅用 `bg` / `surface` 柔和微差做层次），**禁止强行插黑底反转页或左黑右白对切**。
+- **分章必有章节页**：凡使用 `section_tracker` 的分章 deck，**每一章开头先插 1 页 `add_soft_section_slide()`**（编号 `01/02/03…` + 章节主标题 + 1 句导语，无页眉线/面包屑），章节内正文页再显示 `section_tracker` 并高亮当前章。
 - **语义角色**：`deck_kit` 自动写入 `cNvPr/@descr = "role:<name>"`；`audit_deck.py` 对 `eyebrow/caption/annotation/meta/footer/hero/chrome` 豁免正文 ≥18pt 检查。
 - **备注禁令**：探测备注只用 `slide.has_notes_slide`，禁访问 `slide.notes_slide`。
 - **单图验收**：落版后先跑 `audit_deck.py --strict-notes --compact`，再跑 `render_contact_sheet.py` 生成 1 张拼图目检。
